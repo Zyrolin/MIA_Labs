@@ -7,24 +7,10 @@ using Microsoft.Extensions.Options;
 using System.Security.Claims;
 using MyWebApi.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
-
+using MyWebApi.DTOs;
 namespace MyWebApi.Controllers;
 
-public class LoginModel
-{
-    public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-}
-public class RegisterModel
-{
-    public string Email { get; set; } = string.Empty;
-    public string Password { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string FirstName { get; set; } = string.Empty;
-    public string LastName { get; set; } = string.Empty;
-    public string IdCard { get; set; } = string.Empty;
 
-}
 [ApiController]
 [Route("api/[controller]")]
 public class AuthController : ControllerBase
@@ -50,22 +36,11 @@ public class AuthController : ControllerBase
         if (existingUserAccount != null)
             return BadRequest("Користувач уже існує.");
 
-        var id = MongoDB.Bson.ObjectId.GenerateNewId().ToString();
-        UserAccount newUser = new();
-        newUser.Username = user.Username;
-        newUser.PasswordHash = _passwordHasher.HashPassword(user.Password);
-        newUser.Id = id;
-        newUser.Email = user.Email;
-        newUser.Role = Roles.Customer;
-        await _userAccountService.CreateAsync(newUser);
-
-        CreateCustomerDto newCustomer = new();
-        newCustomer.FirstName = user.FirstName;
-        newCustomer.LastName = user.LastName;
-        newCustomer.UserId = id;
-        newCustomer.CardBalance = 10000;
-        newCustomer.IdCard = user.IdCard;
-        await _customers.CreateAsync(newCustomer);
+        var accountCreator = new CustomerAccountCreator(_passwordHasher);
+        var newUser = accountCreator.Create(user);
+        
+        await _userAccountService.CreateAsync(newUser.UserAccount);
+        await _customers.CreateAsync(newUser.Customer);
 
         return Ok("Користувач зареєстрований.");
     }
