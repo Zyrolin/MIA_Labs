@@ -38,6 +38,10 @@ builder.Services.AddScoped<IUserAccountService, UserAccountService>();
 builder.Services.AddScoped<CustomerAccountCreator>();
 builder.Services.AddScoped<AdminAccountCreator>();
 
+builder.Services.AddScoped<IDocumentRendererFactory, DocumentRendererFactory>();
+builder.Services.AddTransient<HtmlDocumentRenderer>();
+builder.Services.AddTransient<JsonDocumentRenderer>();
+
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
