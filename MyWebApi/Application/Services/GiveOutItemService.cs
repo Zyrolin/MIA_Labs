@@ -20,6 +20,7 @@ public class GiveOutItemService : IGiveOutItemService
     public async Task<GearRentalContract>GiveOutItemAsync(GiveOutItemsDto request)
     {
         var contract = await _contracts.GetByIdAsync(request.contractId);
+        contract.StartDate = DateTime.Now;
         if (contract is null)
             throw new NotFoundException("Нeмає контракту з таким id");
 
