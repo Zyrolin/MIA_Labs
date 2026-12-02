@@ -29,6 +29,8 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<IGearItemRepository, GearItemRepository>();
 builder.Services.AddScoped<IRentalService, RentalService>();
 
+builder.Services.AddScoped<IPenaltyCalculationStrategy, StandardPenaltyCalculationStrategy>();
+
 builder.Services.AddScoped<IReserveItemService, ReserveItemService>();
 builder.Services.AddScoped<IReturnItemsService, ReturnItemService>();
 builder.Services.AddScoped<IGiveOutItemService, GiveOutItemService>();
@@ -75,8 +77,6 @@ if (!string.IsNullOrEmpty(port))
     });
 }
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
@@ -104,7 +104,6 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

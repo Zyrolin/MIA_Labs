@@ -10,11 +10,18 @@ public class ReturnItemService : IReturnItemsService
     private readonly IGearItemRepository _gearItems;
     private readonly ICustomerRepository _customers;
     private readonly IGearRentalContractRepository _contracts;
-    public ReturnItemService(IGearItemRepository gearItemRepository, ICustomerRepository customerRepository, IGearRentalContractRepository gearRentalContractRepository)
+    private readonly IPenaltyCalculationStrategy _penaltyStrategy;
+
+    public ReturnItemService(
+        IGearItemRepository gearItemRepository,
+        ICustomerRepository customerRepository,
+        IGearRentalContractRepository gearRentalContractRepository,
+        IPenaltyCalculationStrategy penaltyStrategy)
     {
         _gearItems = gearItemRepository;
         _customers = customerRepository;
-        _contracts= gearRentalContractRepository;
+        _contracts = gearRentalContractRepository;
+        _penaltyStrategy = penaltyStrategy;
     }
     public async Task<GearRentalContract> ReturnAsync(ReturnItemsDto request)
     {
@@ -51,13 +58,7 @@ public class ReturnItemService : IReturnItemsService
             var item = contract.Items[i];
             var condition = request.gearConditions[i];
 
-            if (overdueDays > 0)
-                additionalCharges += item.DailyRate * 2 * overdueDays;
-
-            if (condition == GearConditionStatus.Broken)
-                additionalCharges += item.ReplacementValue / 2;
-            else if (condition == GearConditionStatus.CanNotBeUsed)
-                additionalCharges += item.ReplacementValue;
+            additionalCharges += _penaltyStrategy.CalculateItemTotalPenalty(item, overdueDays, condition);
 
             var newStatus = condition == GearConditionStatus.Good
                 ? GearStatus.Available
